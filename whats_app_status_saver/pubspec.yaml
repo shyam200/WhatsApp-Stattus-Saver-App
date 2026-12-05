@@ -26,9 +26,6 @@ dependencies:
   device_info_plus: 13.3.0
   # file_picker: 5.2.6
   shared_preferences: 2.5.6
-  # Vendored: upstream 0.5.6 still uses jcenter(), removed in Gradle 9.
-  video_thumbnail:
-    path: third_party/video_thumbnail
   gal: 3.0.1
   # image_picker: 1.0.2
   flutter_native_splash: 2.4.8

@@ -3,7 +3,8 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
+
+import '../method_channels/ws_platform_channel.dart';
 
 /// File-based cache for video thumbnails.
 ///
@@ -17,7 +18,15 @@ class ThumbnailCache {
   static const String _dirName = 'video_thumbnails';
   static const String _ext = '.webp';
 
+  /// Longest side of a generated thumbnail. The grid shows several per row,
+  /// so this is plenty sharp while keeping files and decode memory small.
+  static const int _maxSize = 512;
+  static const int _quality = 70;
+
+  final WSPlatformChannel platformChannel;
   Directory? _dir;
+
+  ThumbnailCache({required this.platformChannel});
 
   Future<Directory> _cacheDir() async {
     final existing = _dir;
@@ -50,11 +59,11 @@ class ThumbnailCache {
   Future<File> _getOrGenerate(File video, File target) async {
     try {
       if (await target.exists() && await target.length() > 0) return target;
-      final path = await VideoThumbnail.thumbnailFile(
-        video: video.path,
-        thumbnailPath: target.path,
-        imageFormat: ImageFormat.webp,
-        quality: 10,
+      final path = await platformChannel.generateVideoThumbnail(
+        videoPath: video.path,
+        outputPath: target.path,
+        maxSize: _maxSize,
+        quality: _quality,
       );
       return path == null ? File('') : File(path);
     } catch (e) {

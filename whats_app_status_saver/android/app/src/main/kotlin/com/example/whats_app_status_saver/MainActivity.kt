@@ -6,8 +6,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Bitmap
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -19,7 +17,6 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.*
-import java.io.ByteArrayOutputStream
 import java.io.File
 
 
@@ -53,6 +50,13 @@ class MainActivity : FlutterActivity() {
     private fun methodHandlerCalls() {
         //Receive data from flutter
         methodChannel?.setMethodCallHandler { call, result ->
+            // Thumbnail calls run concurrently, so they use their own call/result
+            // instead of the shared fields below (those hold the pending result
+            // of the directory-permission flow until onActivityResult).
+            if (call.method == GENERATE_VIDEO_THUMBNAIL) {
+                generateVideoThumbnail(call, result)
+                return@setMethodCallHandler
+            }
             methodCall = call
             resultCallback = result
             when (call.method) {
@@ -73,6 +77,30 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        }
+    }
+
+    //Generate a WebP thumbnail for a local video file on a background thread
+    private fun generateVideoThumbnail(call: MethodCall, result: MethodChannel.Result) {
+        val videoPath = call.argument<String>("video")
+        val outputPath = call.argument<String>("output")
+        if (videoPath.isNullOrEmpty() || outputPath.isNullOrEmpty()) {
+            result.error("INVALID_ARGUMENTS", "'video' and 'output' paths are required", null)
+            return
+        }
+        val maxSize = call.argument<Int>("maxSize") ?: 0
+        val quality = call.argument<Int>("quality") ?: 75
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val path = VideoThumbnailGenerator.generate(videoPath, outputPath, maxSize, quality)
+                withContext(Dispatchers.Main) { result.success(path) }
+            } catch (e: Exception) {
+                Log.e("VideoThumbnail", "Thumbnail generation failed for $videoPath", e)
+                withContext(Dispatchers.Main) {
+                    result.error("THUMBNAIL_FAILED", e.message, null)
+                }
+            }
         }
     }
 

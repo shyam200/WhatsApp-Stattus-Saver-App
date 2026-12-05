@@ -6,7 +6,7 @@ import android.os.Build
 const val GET_CACHE_FILES = "getCacheFiles"
 const val GET_DIR_PERMISSION = "getDirectoryPermission"
 const val CHECK_IF_PERMISSION_ALLOWED = "checkedDirPermission"
-const val GET_VIDEO_THUMBNAILS = "getVideoThumbnails"
+const val GENERATE_VIDEO_THUMBNAIL = "generateVideoThumbnail"
 
 //App constants
 const val PLATFORM_CHANNEL_NAME = "com.example.whats_app_status_saver/wsData"

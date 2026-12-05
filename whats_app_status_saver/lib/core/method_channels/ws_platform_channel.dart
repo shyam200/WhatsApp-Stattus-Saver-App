@@ -10,6 +10,26 @@ class WSPlatformChannel {
   static const kCheckDirectoryPermission = "checkedDirPermission";
   static const kGetCacheFiles = "getCacheFiles";
   static const kGetDirectoryPermission = "getDirectoryPermission";
+  static const kGenerateVideoThumbnail = "generateVideoThumbnail";
+
+  /// Generates a WebP thumbnail of the local video at [videoPath], writes it
+  /// to [outputPath] and returns that path.
+  ///
+  /// [maxSize] is the longest side in pixels (0 keeps the original size).
+  /// Throws a [PlatformException] if the thumbnail can't be generated.
+  Future<String?> generateVideoThumbnail({
+    required String videoPath,
+    required String outputPath,
+    int maxSize = 0,
+    int quality = 75,
+  }) {
+    return channel.invokeMethod<String>(kGenerateVideoThumbnail, {
+      'video': videoPath,
+      'output': outputPath,
+      'maxSize': maxSize,
+      'quality': quality,
+    });
+  }
 
   //Call native method to check if permission of the WS directory is allowed of not
   Future<bool> isPermissionAllowed() async {

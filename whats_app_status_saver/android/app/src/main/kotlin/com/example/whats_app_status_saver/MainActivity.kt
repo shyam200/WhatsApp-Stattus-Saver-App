@@ -50,12 +50,22 @@ class MainActivity : FlutterActivity() {
     private fun methodHandlerCalls() {
         //Receive data from flutter
         methodChannel?.setMethodCallHandler { call, result ->
-            // Thumbnail calls run concurrently, so they use their own call/result
+            // These calls can run concurrently, so they use their own call/result
             // instead of the shared fields below (those hold the pending result
             // of the directory-permission flow until onActivityResult).
-            if (call.method == GENERATE_VIDEO_THUMBNAIL) {
-                generateVideoThumbnail(call, result)
-                return@setMethodCallHandler
+            when (call.method) {
+                GENERATE_VIDEO_THUMBNAIL -> {
+                    generateVideoThumbnail(call, result)
+                    return@setMethodCallHandler
+                }
+                GET_VIDEO_DURATIONS -> {
+                    getVideoDurations(call, result)
+                    return@setMethodCallHandler
+                }
+                OPEN_WHATSAPP -> {
+                    result.success(openWhatsApp())
+                    return@setMethodCallHandler
+                }
             }
             methodCall = call
             resultCallback = result
@@ -102,6 +112,31 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    //Read durations (ms, -1 if unknown) for a batch of local videos
+    private fun getVideoDurations(call: MethodCall, result: MethodChannel.Result) {
+        val paths = call.argument<List<String>>("paths") ?: emptyList()
+        CoroutineScope(Dispatchers.IO).launch {
+            val durations = paths.map { VideoThumbnailGenerator.durationMs(it) }
+            withContext(Dispatchers.Main) { result.success(durations) }
+        }
+    }
+
+    //Open WhatsApp (or WhatsApp Business); returns false if neither is installed
+    private fun openWhatsApp(): Boolean {
+        for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b")) {
+            val intent = packageManager.getLaunchIntentForPackage(pkg) ?: continue
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return try {
+                startActivity(intent)
+                true
+            } catch (e: Exception) {
+                Log.e("OpenWhatsApp", "Unable to open $pkg", e)
+                false
+            }
+        }
+        return false
     }
 
     //Method to check if permission of the directory is already allowed

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'dart:io';
 
 import 'package:equatable/equatable.dart';
@@ -61,11 +62,10 @@ class GalleryFilesLoadedState extends MainPageState {
 //   List<Object?> get props => [isVideo];
 // }
 
-class ToggleDarkThemeModeState extends MainPageState {
-  final bool isDarkMode;
-  // final bool isGranted;
+class ThemeModeChangedState extends MainPageState {
+  final ThemeMode themeMode;
 
-  const ToggleDarkThemeModeState(this.isDarkMode);
+  const ThemeModeChangedState(this.themeMode);
   @override
-  List<Object?> get props => [isDarkMode];
+  List<Object?> get props => [themeMode];
 }

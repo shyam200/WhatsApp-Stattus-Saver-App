@@ -2,16 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:swipe_to/swipe_to.dart';
 
 import '../../business_layer/image_page_bloc/image_page_bloc.dart';
 import '../../business_layer/image_page_bloc/image_page_event.dart';
 import '../../business_layer/image_page_bloc/image_page_state.dart';
-import '../../core/widgets/ws_back_button.dart';
-import '../../resources/common_constants.dart';
-import '../../resources/string_keys.dart';
-import '../ws_detail_view_buttons.dart';
+import '../../core/local_storage/saved_status_store.dart';
+import '../../injection/injection_container.dart';
+import '../widgets/detail_view_chrome.dart';
+import '../widgets/status_detail_route.dart';
+import '../../l10n/l10n.dart';
 
+/// Full-screen, swipeable viewer for status images with pinch-to-zoom.
 class ImageDetailPage extends StatefulWidget {
   final File image;
   final int index;
@@ -29,89 +30,116 @@ class ImageDetailPage extends StatefulWidget {
 }
 
 class _ImageDetailPageState extends State<ImageDetailPage> {
-  late File _currentImage;
-  int _currentIndex = 0;
+  late final PageController _pageController;
+  late int _currentIndex;
+  bool _showControls = true;
+
+  List<File> get _images => widget.imageList.cast<File>();
+  File get _currentImage => _images[_currentIndex];
 
   @override
   void initState() {
     super.initState();
-    _currentImage = widget.image;
     _currentIndex = widget.index;
+    _pageController = PageController(initialPage: widget.index);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer(
+    return BlocListener(
       bloc: widget.bloc,
       listener: (context, state) {
         if (state is GalleryImageDownloadedSuccessState) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(StringKeys.imageSuccessTxt),
-            duration:
-                Duration(seconds: CommonConstants.snackBarDurationSeconds),
-          ));
+          showSavedSnackBar(context, context.l10n.imageSaved);
         }
       },
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: Colors.black,
-          body: SafeArea(
-            child: Stack(children: [
-              _buildImage(),
-              const WsBackButton(),
-              _buildButtons(),
-            ]),
-          ),
-        );
-      },
-    );
-  }
-
-  Positioned _buildButtons() {
-    return Positioned.fill(
-      bottom: 20,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: WSDetailViewButtons(
-          onDownloadTap: _onDownloadTap,
-          onShareTap: _onShareTap,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => setState(() => _showControls = !_showControls),
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: _images.length,
+                  onPageChanged: (i) => setState(() => _currentIndex = i),
+                  itemBuilder: (_, i) => _ZoomableImage(file: _images[i]),
+                ),
+              ),
+            ),
+            _fadingControl(
+              alignment: Alignment.topCenter,
+              child: DetailTopBar(
+                label: _images.length > 1
+                    ? '${_currentIndex + 1} / ${_images.length}'
+                    : null,
+              ),
+            ),
+            _fadingControl(
+              alignment: Alignment.bottomCenter,
+              child: ValueListenableBuilder<Set<String>>(
+                valueListenable: di<SavedStatusStore>().saved,
+                builder: (context, _, __) => DetailActionBar(
+                  isSaved: di<SavedStatusStore>().isSaved(_currentImage.path),
+                  onSave: _onDownloadTap,
+                  onShare: _onShareTap,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Center _buildImage() {
-    return Center(
-      child: SwipeTo(
-        animationDuration: const Duration(milliseconds: 20),
-        onRightSwipe: (details) {
-          if (_currentIndex > 0) {
-            setState(() {
-              _currentImage = widget.imageList[_currentIndex - 1];
-              _currentIndex -= 1;
-            });
-          }
-        },
-        onLeftSwipe: (details) {
-          if (_currentIndex < widget.imageList.length - 1) {
-            setState(() {
-              _currentImage = widget.imageList[_currentIndex + 1];
-              _currentIndex += 1;
-            });
-          }
-        },
-        child: Image.file(_currentImage),
+  /// Controls fade out (and stop taking touches) when the image is tapped.
+  Widget _fadingControl({required Alignment alignment, required Widget child}) {
+    return Align(
+      alignment: alignment,
+      child: IgnorePointer(
+        ignoring: !_showControls,
+        child: AnimatedOpacity(
+          opacity: _showControls ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: child,
+        ),
       ),
     );
   }
 
-  _onDownloadTap() {
-    widget.bloc.add(StatusImageDownloadEvent(
-      url: widget.image.path,
-    ));
+  // Act on the image currently on screen, not the one the viewer opened with.
+  void _onDownloadTap() {
+    widget.bloc.add(StatusImageDownloadEvent(url: _currentImage.path));
   }
 
-  _onShareTap() {
-    widget.bloc.add(StatusImageShareEvent(widget.image));
+  void _onShareTap() {
+    widget.bloc.add(StatusImageShareEvent(_currentImage));
+  }
+}
+
+class _ZoomableImage extends StatelessWidget {
+  final File file;
+
+  const _ZoomableImage({required this.file});
+
+  @override
+  Widget build(BuildContext context) {
+    return InteractiveViewer(
+      minScale: 1,
+      maxScale: 4,
+      child: Center(
+        child: Hero(
+          tag: statusHeroTag(file),
+          child: Image.file(file, fit: BoxFit.contain),
+        ),
+      ),
+    );
   }
 }

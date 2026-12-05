@@ -11,6 +11,35 @@ class WSPlatformChannel {
   static const kGetCacheFiles = "getCacheFiles";
   static const kGetDirectoryPermission = "getDirectoryPermission";
   static const kGenerateVideoThumbnail = "generateVideoThumbnail";
+  static const kGetVideoDurations = "getVideoDurations";
+  static const kOpenWhatsApp = "openWhatsApp";
+
+  /// Durations of the given local videos, index-aligned with [paths];
+  /// `null` where the duration couldn't be read.
+  Future<List<Duration?>> getVideoDurations(List<String> paths) async {
+    if (paths.isEmpty) return [];
+    try {
+      final result = await channel
+          .invokeListMethod<int>(kGetVideoDurations, {'paths': paths});
+      return [
+        for (final ms in result ?? <int>[])
+          ms >= 0 ? Duration(milliseconds: ms) : null,
+      ];
+    } catch (ex) {
+      log('Unable to read video durations \n$ex');
+      return List.filled(paths.length, null);
+    }
+  }
+
+  /// Opens WhatsApp (or WhatsApp Business). Returns false if not installed.
+  Future<bool> openWhatsApp() async {
+    try {
+      return await channel.invokeMethod<bool>(kOpenWhatsApp) ?? false;
+    } catch (ex) {
+      log('Unable to open WhatsApp \n$ex');
+      return false;
+    }
+  }
 
   /// Generates a WebP thumbnail of the local video at [videoPath], writes it
   /// to [outputPath] and returns that path.

@@ -5,6 +5,11 @@ xmlns:tools="http://schemas.android.com/tools">
 <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
 <uses-permission android:name="android.permission.INTERNET"/> 
 <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+<!-- Lets the app find WhatsApp to open it from the empty state (Android 11+). -->
+<queries>
+    <package android:name="com.whatsapp" />
+    <package android:name="com.whatsapp.w4b" />
+</queries>
    <application
         android:label="WStatus Saver"
         android:name="${applicationName}"

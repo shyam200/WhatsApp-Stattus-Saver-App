@@ -1,19 +1,24 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../business_layer/image_page_bloc/image_page_bloc.dart';
+import '../../core/local_storage/saved_status_store.dart';
 import '../../injection/injection_container.dart';
-import '../../resources/margin_keys.dart';
-import '../../resources/string_keys.dart';
-import '../../resources/text_styles.dart';
-import '../grid_view_builder.dart';
+import '../widgets/open_whatsapp.dart';
+import '../widgets/status_detail_route.dart';
+import '../widgets/status_grid.dart';
+import '../widgets/ws_empty_state.dart';
 import 'image_detail_page.dart';
+import '../../l10n/l10n.dart';
 
 class ImagePage extends StatefulWidget {
   final List imagesList;
-  const ImagePage({super.key, required this.imagesList});
+
+  /// Pull-to-refresh handler; reloads statuses from WhatsApp.
+  final RefreshCallback? onRefresh;
+
+  const ImagePage({super.key, required this.imagesList, this.onRefresh});
 
   @override
   State<ImagePage> createState() => _ImagePageState();
@@ -21,7 +26,8 @@ class ImagePage extends StatefulWidget {
 
 class _ImagePageState extends State<ImagePage> {
   late ImagePageBloc _imagePageBloc;
-  List<File>? filesPath;
+  final SavedStatusStore _savedStore = di<SavedStatusStore>();
+
   @override
   void initState() {
     super.initState();
@@ -30,49 +36,46 @@ class _ImagePageState extends State<ImagePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer(
-      bloc: _imagePageBloc,
-      listener: (context, state) {},
-      builder: (context, state) {
-        return Scaffold(
-          body: _buildImageBody(),
-        );
-      },
+    return Scaffold(
+      // The main page paints the background.
+      backgroundColor: Colors.transparent,
+      body: _buildImageBody(),
     );
   }
 
-  _buildImageBody() {
-    return widget.imagesList.isNotEmpty
-        ? SafeArea(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MarginKeys.commonHorzontalAndVerticalPadding,
-                vertical: MarginKeys.commonHorzontalAndVerticalPadding,
-              ),
-              child: GridViewBuilder(
-                  itemCount: widget.imagesList.length,
-                  filesPath: widget.imagesList,
-                  onTapCallback: _navigateImageDetailView),
-            ),
-          )
-        : Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: MarginKeys.commonHorzontalAndVerticalPadding),
-              child: Text(StringKeys.imageNotFoundTxt,
-                  style: appTextTheme(context).bodyLarge?.copyWith(
-                      fontWeight: FontWeight.bold, color: Colors.white)),
-            ),
-          );
+  Widget _buildImageBody() {
+    if (widget.imagesList.isEmpty) {
+      return WSEmptyState(
+        icon: Icons.photo_library_outlined,
+        title: context.l10n.noImagesTitle,
+        message: context.l10n.noStatusesText,
+        onRefresh: widget.onRefresh,
+        action: WSEmptyStateButton(
+          icon: Icons.open_in_new_rounded,
+          label: context.l10n.openWhatsApp,
+          onPressed: () => openWhatsAppOrNotify(context),
+        ),
+      );
+    }
+    final images = widget.imagesList.cast<File>();
+    // Rebuilds when a status is saved, so its tick appears straight away.
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: _savedStore.saved,
+      builder: (context, _, __) => StatusGrid(
+        files: images,
+        saved: [for (final f in images) _savedStore.isSaved(f.path)],
+        onTap: _navigateImageDetailView,
+        onRefresh: widget.onRefresh,
+      ),
+    );
   }
 
-  _navigateImageDetailView(int index) {
-    Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ImageDetailPage(
-              bloc: _imagePageBloc,
-              index: index,
-              imageList: widget.imagesList,
-              image: widget.imagesList[index],
-            )));
+  void _navigateImageDetailView(int index) {
+    Navigator.of(context).push(statusDetailRoute(ImageDetailPage(
+      bloc: _imagePageBloc,
+      index: index,
+      imageList: widget.imagesList,
+      image: widget.imagesList[index],
+    )));
   }
 }

@@ -48,6 +48,23 @@ object VideoThumbnailGenerator {
         }
     }
 
+    /** Duration of the video at [videoPath] in milliseconds, or -1 if unknown. */
+    fun durationMs(videoPath: String): Long {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(videoPath)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull() ?: -1L
+        } catch (e: RuntimeException) {
+            -1L
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private fun extractFrame(videoPath: String, maxSize: Int): Bitmap? {
         val retriever = MediaMetadataRetriever()
         try {

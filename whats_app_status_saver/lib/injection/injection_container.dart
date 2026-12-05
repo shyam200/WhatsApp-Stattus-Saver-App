@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:whats_app_status_saver/core/app_theme/theme_preference.dart';
+import 'package:whats_app_status_saver/core/local_storage/saved_status_store.dart';
 import 'package:whats_app_status_saver/core/local_storage/thumbnail_cache.dart';
 import '../core/app_theme/ws_app_theme.dart';
 import '../core/singleton/ws_app_data.dart';
@@ -22,10 +24,16 @@ Future<void> init() async {
         accessPermissionsWrapper: di(),
         sharedPreferenceManager: di(),
         appData: di(),
+        themePreference: di(),
       ));
 
-  di.registerFactory<ImagePageBloc>(() => ImagePageBloc());
-  di.registerFactory<VideoPageBloc>(() => VideoPageBloc(thumbnailCache: di()));
+  di.registerFactory<ImagePageBloc>(
+      () => ImagePageBloc(savedStatusStore: di()));
+  di.registerFactory<VideoPageBloc>(() => VideoPageBloc(
+        thumbnailCache: di(),
+        platformChannel: di(),
+        savedStatusStore: di(),
+      ));
 
   //!Repository
   //!Data Provider
@@ -40,6 +48,9 @@ Future<void> init() async {
   // di.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
   di.registerLazySingleton<SharedPreferenceManager>(
       () => SharedPreferenceManager(sharedPreferences: sharedPreferences));
+  di.registerLazySingleton<ThemePreference>(() => ThemePreference(prefs: di()));
+  di.registerLazySingleton<SavedStatusStore>(
+      () => SavedStatusStore(prefs: sharedPreferences));
 
   //! WSPlatformChannel
   di.registerLazySingleton<WSPlatformChannel>(() => WSPlatformChannel());

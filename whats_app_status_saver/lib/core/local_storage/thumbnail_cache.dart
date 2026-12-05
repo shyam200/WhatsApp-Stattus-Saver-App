@@ -23,6 +23,9 @@ class ThumbnailCache {
   static const int _maxSize = 512;
   static const int _quality = 70;
 
+  /// How many thumbnails are generated at the same time.
+  static const int _parallelism = 3;
+
   final WSPlatformChannel platformChannel;
   Directory? _dir;
 
@@ -43,16 +46,27 @@ class ThumbnailCache {
   /// no longer in [videos] (expired statuses) are deleted.
   Future<List<File>> thumbnailsFor(List<File> videos) async {
     final dir = await _cacheDir();
-    final thumbnails = <File>[];
-    final keep = <String>{};
+    final targets = [
+      for (final video in videos)
+        File('${dir.path}/${await _keyFor(video)}$_ext'),
+    ];
+    final thumbnails = List<File>.filled(videos.length, File(''));
 
-    for (final video in videos) {
-      final target = File('${dir.path}/${await _keyFor(video)}$_ext');
-      keep.add(target.path);
-      thumbnails.add(await _getOrGenerate(video, target));
+    // A few workers pull the next video from a shared index, so several
+    // thumbnails are generated at once (native side decodes on a background
+    // pool) without decoding every video simultaneously.
+    var next = 0;
+    Future<void> worker() async {
+      while (next < videos.length) {
+        final i = next++;
+        thumbnails[i] = await _getOrGenerate(videos[i], targets[i]);
+      }
     }
 
-    await _prune(dir, keep);
+    await Future.wait(
+        List.generate(videos.length.clamp(0, _parallelism), (_) => worker()));
+
+    await _prune(dir, {for (final t in targets) t.path});
     return thumbnails;
   }
 
@@ -77,7 +91,8 @@ class ThumbnailCache {
     var identity = video.path;
     try {
       final stat = await video.stat();
-      identity = '$identity|${stat.size}|${stat.modified.millisecondsSinceEpoch}';
+      identity =
+          '$identity|${stat.size}|${stat.modified.millisecondsSinceEpoch}';
     } catch (_) {
       // Fall back to the path alone if the file can't be stat'ed.
     }
@@ -110,7 +125,8 @@ class ThumbnailCache {
 
   /// 64-bit FNV-1a hash as hex. Stable across app runs, unlike String.hashCode.
   static String _fnv1a64(String input) {
-    var hash = -0x340d631b7bdddcdb; // FNV offset basis 0xcbf29ce484222325 as signed 64-bit.
+    var hash =
+        -0x340d631b7bdddcdb; // FNV offset basis 0xcbf29ce484222325 as signed 64-bit.
     for (final byte in utf8.encode(input)) {
       hash ^= byte;
       hash *= 0x100000001b3; // Dart VM ints wrap at 64 bits.

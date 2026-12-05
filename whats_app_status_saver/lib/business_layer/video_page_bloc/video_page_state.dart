@@ -21,9 +21,12 @@ class VideoAddedToWishlistState extends VideoPageState {}
 class VideosThumbnailLoadedState extends VideoPageState {
   final List<File> videosThumbnail;
 
-  const VideosThumbnailLoadedState(this.videosThumbnail);
+  /// Index-aligned with [videosThumbnail]; null where unknown.
+  final List<Duration?> durations;
+
+  const VideosThumbnailLoadedState(this.videosThumbnail, this.durations);
   @override
-  List<Object?> get props => [videosThumbnail];
+  List<Object?> get props => [videosThumbnail, durations];
 }
 
 class VideoDetailInitialisedtState extends VideoPageState {}

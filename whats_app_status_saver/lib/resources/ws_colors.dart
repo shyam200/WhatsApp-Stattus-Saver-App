@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 class WSColors {
   static const lightGreenColor = Color(0xff79AC78);
   static const darkGreenColor = Color(0xff1fa845);
+  static const deepGreenColor = Color(0xff0e7a3a);
+
+  //Page backgrounds behind cards/tiles
+  static const pageBackgroundLight = Color(0xfff3f6f4);
+  static const pageBackgroundDark = Color(0xff121212);
+  static const surfaceDark = Color(0xff1e1e1e);
 
   static const lightGreenMaterialColor = MaterialColor(0xff79AC78, <int, Color>{
     50: Color.fromRGBO(121, 172, 120, .1),

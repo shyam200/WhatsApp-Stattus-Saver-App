@@ -145,8 +145,8 @@ class _MainpageState extends State<Mainpage> with WidgetsBindingObserver {
     return Center(
       child: TextButton(
           style: Theme.of(context).textButtonTheme.style?.copyWith(
-              fixedSize: const MaterialStatePropertyAll(Size(200, 60)),
-              shape: const MaterialStatePropertyAll(RoundedRectangleBorder(
+              fixedSize: const WidgetStatePropertyAll(Size(200, 60)),
+              shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(20))))),
           onPressed: () {
             _showSeekPermissionDialog();

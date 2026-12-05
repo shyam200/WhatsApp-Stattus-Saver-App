@@ -73,11 +73,11 @@ class WSAppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
           style: ButtonStyle(
-              textStyle: const MaterialStatePropertyAll(
+              textStyle: const WidgetStatePropertyAll(
                   TextStyle(color: Colors.white)),
               backgroundColor: isDarkTheme
-                  ? MaterialStatePropertyAll(Colors.blueGrey[400])
-                  : MaterialStatePropertyAll(
+                  ? WidgetStatePropertyAll(Colors.blueGrey[400])
+                  : WidgetStatePropertyAll(
                       WSColors.lightGreenMaterialColor.shade600))),
 
       //  Theme.of(context).buttonTheme.copyWith(
@@ -112,16 +112,16 @@ class WSAppTheme {
       //Theme for toggle switch button
       switchTheme: SwitchThemeData(
           thumbColor: isDarkTheme
-              ? MaterialStateProperty.all(Colors.grey)
-              : MaterialStateProperty.all(WSColors.lightGreenColor),
+              ? WidgetStateProperty.all(Colors.grey)
+              : WidgetStateProperty.all(WSColors.lightGreenColor),
           trackColor: isDarkTheme
-              ? MaterialStateProperty.all(Colors.white)
-              : MaterialStateProperty.all(Colors.grey)),
+              ? WidgetStateProperty.all(Colors.white)
+              : WidgetStateProperty.all(Colors.grey)),
       // iconButtonTheme: IconButtonThemeData(
       //     style: ButtonStyle(
       //   iconColor: isDarkTheme
-      //       ? MaterialStateProperty.all(Colors.white)
-      //       : MaterialStateProperty.all(Colors.grey[800]),
+      //       ? WidgetStateProperty.all(Colors.white)
+      //       : WidgetStateProperty.all(Colors.grey[800]),
       // )),
       // toggleButtonsTheme: ToggleButtonsThemeData(
       //     color: isDarkTheme ? Colors.white : WSColors.lightGreenColor)

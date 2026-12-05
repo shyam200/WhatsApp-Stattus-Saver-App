@@ -152,7 +152,7 @@ class _WSCommonDialogState extends State<WSCommonDialog>
                   .labelLarge
                   ?.copyWith(color: Colors.grey[800]),
               buttonStyle: const ButtonStyle(
-                  backgroundColor: MaterialStatePropertyAll(Colors.white))),
+                  backgroundColor: WidgetStatePropertyAll(Colors.white))),
 
         //Positive button
         if (widget.showPositiveBtn)

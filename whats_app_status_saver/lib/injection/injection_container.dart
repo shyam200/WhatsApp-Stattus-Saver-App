@@ -51,5 +51,6 @@ Future<void> init() async {
   di.registerLazySingleton<WsAppData>(() => WsAppData());
 
   //! Local storage
-  di.registerLazySingleton<ThumbnailCache>(() => ThumbnailCache());
+  di.registerLazySingleton<ThumbnailCache>(
+      () => ThumbnailCache(platformChannel: di()));
 }

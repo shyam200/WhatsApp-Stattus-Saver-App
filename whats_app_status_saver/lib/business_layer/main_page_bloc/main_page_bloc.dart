@@ -4,14 +4,13 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/singleton/ws_app_data.dart';
-import '../../resources/string_keys.dart';
 
 import '../../core/access_permissions/access_permissions_wrapper.dart';
+import '../../core/app_theme/theme_preference.dart';
 import '../../core/local_storage/shared_preference_manager.dart';
 import '../../core/method_channels/ws_platform_channel.dart';
 import '../../injection/injection_container.dart';
 import '../../resources/common_constants.dart';
-import '../../resources/preference_keys.dart';
 import 'main_page_event.dart';
 import 'main_page_state.dart';
 
@@ -19,15 +18,17 @@ class MainPageBloc extends Bloc<MainPageEvent, MainPageState> {
   final AccessPermissionsWrapper accessPermissionsWrapper;
   final SharedPreferenceManager sharedPreferenceManager;
   final WsAppData appData;
+  final ThemePreference themePreference;
   MainPageBloc({
     required this.accessPermissionsWrapper,
     required this.sharedPreferenceManager,
     required this.appData,
+    required this.themePreference,
   }) : super(MainPageInitialState()) {
     on<CheckGalleryPermissionStatusEvent>(_checkPermissionStatus);
     on<GetWsFilesEvent>(_getWsFiles);
     on<GetGalleryPermissionEvent>(_getFileAccessPermission);
-    on<ToggleDarkThemeModeEvent>(_switchThemeAppMode);
+    on<ChangeThemeModeEvent>(_changeThemeMode);
     on<ShareWsAPPEvent>(_shareWsAppViaSocial);
   }
 
@@ -141,23 +142,20 @@ class MainPageBloc extends Bloc<MainPageEvent, MainPageState> {
   //       imageFilesList: event.imageList, videoFilesList: videosFileList));
   // }
 
-//To switch between app themes
-  void _switchThemeAppMode(
-      ToggleDarkThemeModeEvent event, Emitter<MainPageState> emit) async {
-    emit(MainPageLoadingState());
-    await sharedPreferenceManager.setBool(
-        PrefKeys.isDarkMode, event.isDarkMode);
-    appData.setDarkMode = event.isDarkMode;
-    emit(ToggleDarkThemeModeState(event.isDarkMode));
+//To switch between System / Light / Dark theme
+  Future<void> _changeThemeMode(
+      ChangeThemeModeEvent event, Emitter<MainPageState> emit) async {
+    appData.themeMode = event.themeMode;
+    emit(ThemeModeChangedState(event.themeMode));
+    await themePreference.save(event.themeMode);
   }
 
   FutureOr<void> _shareWsAppViaSocial(
       ShareWsAPPEvent event, Emitter<MainPageState> emit) {
     try {
       emit(MainPageLoadingState());
-      SharePlus.instance.share(ShareParams(
-          text: "${StringKeys.shareAppPreText}\n${StringKeys.shareAppUrl}",
-          subject: StringKeys.shareAppEmailSubject));
+      SharePlus.instance
+          .share(ShareParams(text: event.text, subject: event.subject));
     } catch (exception) {
       //
     }

@@ -5,11 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/local_storage/saved_status_store.dart';
 import 'image_page_event.dart';
 import 'image_page_state.dart';
 
 class ImagePageBloc extends Bloc<ImagePageEvent, ImagePageState> {
-  ImagePageBloc() : super(ImagePageInitialState()) {
+  final SavedStatusStore savedStatusStore;
+
+  ImagePageBloc({required this.savedStatusStore})
+      : super(ImagePageInitialState()) {
     on<StatusImageDownloadEvent>(_downloadStatusImageOnGallery);
     on<StatusImageShareEvent>(_shareStatusImageOnSocial);
   }
@@ -21,6 +25,7 @@ class ImagePageBloc extends Bloc<ImagePageEvent, ImagePageState> {
       emit(ImagePageLoadingState());
 
       await Gal.putImage(event.url);
+      await savedStatusStore.markSaved(event.url);
       emit(const GalleryImageDownloadedSuccessState());
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');
@@ -31,8 +36,8 @@ class ImagePageBloc extends Bloc<ImagePageEvent, ImagePageState> {
       StatusImageShareEvent event, Emitter<ImagePageState> emit) {
     try {
       final file = event.imageFile;
-      SharePlus.instance.share(
-          ShareParams(files: [XFile(file.path)], subject: 'Ws Share'));
+      SharePlus.instance
+          .share(ShareParams(files: [XFile(file.path)], subject: 'Ws Share'));
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');
     }

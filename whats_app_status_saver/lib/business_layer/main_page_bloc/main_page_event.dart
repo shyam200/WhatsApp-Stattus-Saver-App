@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'dart:io';
 
 import 'package:equatable/equatable.dart';
@@ -49,13 +50,20 @@ class GetWhatsAppStatusesEvent extends MainPageEvent {
   List<Object?> get props => [imageList];
 }
 
-class ToggleDarkThemeModeEvent extends MainPageEvent {
-  final bool isDarkMode;
-  // final bool isGranted;
+class ChangeThemeModeEvent extends MainPageEvent {
+  final ThemeMode themeMode;
 
-  const ToggleDarkThemeModeEvent(this.isDarkMode);
+  const ChangeThemeModeEvent(this.themeMode);
   @override
-  List<Object?> get props => [isDarkMode];
+  List<Object?> get props => [themeMode];
 }
 
-class ShareWsAPPEvent extends MainPageEvent {}
+class ShareWsAPPEvent extends MainPageEvent {
+  /// Localized share message and subject, built by the UI.
+  final String text;
+  final String subject;
+
+  const ShareWsAPPEvent({required this.text, required this.subject});
+  @override
+  List<Object?> get props => [text, subject];
+}

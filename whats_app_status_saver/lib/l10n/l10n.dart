@@ -1,0 +1,10 @@
+import 'package:flutter/widgets.dart';
+
+import 'app_localizations.dart';
+
+export 'app_localizations.dart';
+
+/// Shorthand for the localized strings: `context.l10n.save`.
+extension L10nContext on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
+}

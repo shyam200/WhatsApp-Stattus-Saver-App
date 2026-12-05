@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../injection/injection_container.dart';
 import '../../resources/text_styles.dart';
-import '../singleton/ws_app_data.dart';
 
 class WSCommonDialog extends StatefulWidget {
   final String headingText;
@@ -84,10 +82,9 @@ class _WSCommonDialogState extends State<WSCommonDialog>
                       icon: Icon(
                         Icons.close,
                         color: widget.crossIcnColor ??
-                            (di<WsAppData>().isDarkMode
+                            (Theme.of(context).brightness == Brightness.dark
                                 ? Colors.white
-                                : Colors
-                                    .blueGrey), //appTextTheme(context).displayMedium?.color,
+                                : Colors.blueGrey),
                         size: 34,
                       )),
                 ),
@@ -147,7 +144,8 @@ class _WSCommonDialogState extends State<WSCommonDialog>
         //Ngative button
         if (widget.showNegativeBtn)
           _buildButtonContainer(
-              widget.negativeBtnText ?? 'Cancel',
+              widget.negativeBtnText ??
+                  MaterialLocalizations.of(context).cancelButtonLabel,
               appTextTheme(context)
                   .labelLarge
                   ?.copyWith(color: Colors.grey[800]),
@@ -157,7 +155,9 @@ class _WSCommonDialogState extends State<WSCommonDialog>
         //Positive button
         if (widget.showPositiveBtn)
           _buildButtonContainer(
-              widget.positiveBtnText ?? 'Ok', appTextTheme(context).labelLarge,
+              widget.positiveBtnText ??
+                  MaterialLocalizations.of(context).okButtonLabel,
+              appTextTheme(context).labelLarge,
               onPressed: widget.positiveBtnCallback),
       ],
     );

@@ -31,7 +31,8 @@ class ImagePageBloc extends Bloc<ImagePageEvent, ImagePageState> {
       StatusImageShareEvent event, Emitter<ImagePageState> emit) {
     try {
       final file = event.imageFile;
-      Share.shareXFiles([XFile(file.path)], subject: 'Ws Share');
+      SharePlus.instance.share(
+          ShareParams(files: [XFile(file.path)], subject: 'Ws Share'));
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');
     }

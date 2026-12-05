@@ -3,6 +3,7 @@ package xyz.justsoft.video_thumbnail;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -92,6 +93,7 @@ public class VideoThumbnailPlugin implements FlutterPlugin, MethodCallHandler {
         });
     }
 
+    @SuppressWarnings("deprecation") // CompressFormat.WEBP is only used below API 30.
     private static Bitmap.CompressFormat intToFormat(int format) {
         switch (format) {
             default:
@@ -100,7 +102,11 @@ public class VideoThumbnailPlugin implements FlutterPlugin, MethodCallHandler {
             case 1:
                 return Bitmap.CompressFormat.PNG;
             case 2:
-                return Bitmap.CompressFormat.WEBP;
+                // WEBP was deprecated in API 30 in favour of WEBP_LOSSY/WEBP_LOSSLESS;
+                // WEBP_LOSSY keeps the old quality-based behaviour.
+                return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        ? Bitmap.CompressFormat.WEBP_LOSSY
+                        : Bitmap.CompressFormat.WEBP;
         }
     }
 

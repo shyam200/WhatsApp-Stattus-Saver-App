@@ -42,7 +42,8 @@ class VideoPageBloc extends Bloc<VideoPageEvent, VideoPageState> {
       StatusVideoShareEvent event, Emitter<VideoPageState> emit) {
     try {
       final file = event.videoFile;
-      Share.shareXFiles([XFile(file.path)], subject: 'Ws Share');
+      SharePlus.instance.share(
+          ShareParams(files: [XFile(file.path)], subject: 'Ws Share'));
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');
     }

@@ -53,7 +53,7 @@ class ThumbnailCache {
       final path = await VideoThumbnail.thumbnailFile(
         video: video.path,
         thumbnailPath: target.path,
-        imageFormat: ImageFormat.WEBP,
+        imageFormat: ImageFormat.webp,
         quality: 10,
       );
       return path == null ? File('') : File(path);

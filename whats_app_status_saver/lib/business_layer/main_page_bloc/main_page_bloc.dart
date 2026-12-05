@@ -155,8 +155,9 @@ class MainPageBloc extends Bloc<MainPageEvent, MainPageState> {
       ShareWsAPPEvent event, Emitter<MainPageState> emit) {
     try {
       emit(MainPageLoadingState());
-      Share.share("${StringKeys.shareAppPreText}\n${StringKeys.shareAppUrl}",
-          subject: StringKeys.shareAppEmailSubject);
+      SharePlus.instance.share(ShareParams(
+          text: "${StringKeys.shareAppPreText}\n${StringKeys.shareAppUrl}",
+          subject: StringKeys.shareAppEmailSubject));
     } catch (exception) {
       //
     }

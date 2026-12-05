@@ -33,7 +33,7 @@ import 'package:video_thumbnail/video_thumbnail.dart';
 ```dart
 final uint8list = await VideoThumbnail.thumbnailData(
   video: videofile.path,
-  imageFormat: ImageFormat.JPEG,
+  imageFormat: ImageFormat.jpeg,
   maxWidth: 128, // specify the width of the thumbnail, let the height auto-scaled to keep the source aspect ratio
   quality: 25,
 );
@@ -44,7 +44,7 @@ final uint8list = await VideoThumbnail.thumbnailData(
 final fileName = await VideoThumbnail.thumbnailFile(
   video: "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
   thumbnailPath: (await getTemporaryDirectory()).path,
-  imageFormat: ImageFormat.WEBP,
+  imageFormat: ImageFormat.webp,
   maxHeight: 64, // specify the height of the thumbnail, let the width auto-scaled to keep the source aspect ratio
   quality: 75,
 );
@@ -62,7 +62,7 @@ File tempVideo = File("${tempDir.path}/assets/my_video.mp4")
 final fileName = await VideoThumbnail.thumbnailFile(
   video: tempVideo.path,
   thumbnailPath: (await getTemporaryDirectory()).path,
-  imageFormat: ImageFormat.PNG,  
+  imageFormat: ImageFormat.png,  
   quality: 100,
 );
 ```

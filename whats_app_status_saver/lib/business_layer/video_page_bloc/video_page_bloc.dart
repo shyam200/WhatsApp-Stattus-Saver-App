@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gallery_saver/gallery_saver.dart';
+import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
@@ -33,7 +33,7 @@ class VideoPageBloc extends Bloc<VideoPageEvent, VideoPageState> {
     try {
       emit(VideoPageLoadingState());
 
-      await GallerySaver.saveVideo(event.url);
+      await Gal.putVideo(event.url);
       emit(const GalleryVideoDownloadedSuccessState());
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');

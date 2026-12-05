@@ -6,7 +6,7 @@ version: 1.0.0+3
 environment:
   sdk: '>=2.18.2 <4.0.0'
 
-isar_version: &isar_version 3.1.0+1
+isar_version: &isar_version 3.4.1
 
 dependencies:
   flutter:
@@ -14,11 +14,11 @@ dependencies:
 
   # cupertino_icons: 1.0.2
   
-  path_provider: 2.0.14
-  permission_handler: 11.3.1
+  path_provider: 2.1.6
+  permission_handler: 11.4.0
   # image_gallery_saver: 1.7.1
   
-  video_player: 2.8.6 
+  video_player: 2.14.1 
   chewie: 1.8.1
   # provider: 6.0.5
   share_plus: 9.0.0
@@ -27,14 +27,17 @@ dependencies:
   equatable: 2.0.5
   device_info_plus: 10.1.0
   # file_picker: 5.2.6
-  shared_preferences: 2.2.3
-  video_thumbnail: 0.5.3
-  gallery_saver: 2.3.2
+  shared_preferences: 2.5.6
+  # Vendored: upstream 0.5.6 still uses jcenter(), removed in Gradle 9.
+  video_thumbnail:
+    path: third_party/video_thumbnail
+  gal: 2.3.3
   # image_picker: 1.0.2
   flutter_native_splash: 2.4.0
   swipe_to: 1.0.6
-  isar: *isar_version
-  isar_flutter_libs: *isar_version
+  # isar_community: maintained Isar 3 fork with 16 KB page-size aligned binaries.
+  isar_community: *isar_version
+  isar_community_flutter_libs: *isar_version
 
 dev_dependencies:
   flutter_test:
@@ -42,9 +45,9 @@ dev_dependencies:
 
   rename: 3.0.2
   flutter_lints: 4.0.0
-  dependency_validator: 4.1.0
-  isar_generator: *isar_version
-  build_runner: 2.4.8
+  dependency_validator: 5.1.1
+  isar_community_generator: *isar_version
+  build_runner: 2.11.1
 
 flutter:
 

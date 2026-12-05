@@ -1,0 +1,20 @@
+// Vendored from video_thumbnail 0.5.6 (pub.dev). Only change: removed the legacy
+// buildscript/jcenter() blocks (jcenter is gone in Gradle 9) and migrated
+// lintOptions -> lint. AGP and repositories come from the host app.
+group 'xyz.justsoft.video_thumbnail'
+version '1.0-SNAPSHOT'
+
+apply plugin: 'com.android.library'
+
+android {
+    compileSdk 36
+    namespace 'xyz.justsoft.video_thumbnail'
+
+    defaultConfig {
+        minSdkVersion 16
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    lint {
+        disable 'InvalidPackage'
+    }
+}

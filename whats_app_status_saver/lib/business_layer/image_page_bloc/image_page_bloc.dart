@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gallery_saver/gallery_saver.dart';
+import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'image_page_event.dart';
@@ -20,7 +20,7 @@ class ImagePageBloc extends Bloc<ImagePageEvent, ImagePageState> {
     try {
       emit(ImagePageLoadingState());
 
-      await GallerySaver.saveImage(event.url);
+      await Gal.putImage(event.url);
       emit(const GalleryImageDownloadedSuccessState());
     } catch (exception, stackTrace) {
       log('exception:- $exception \nstackTrace:- $stackTrace');
